@@ -16,14 +16,13 @@ r""" The height of your world """
 # region :: base classes
 class ColorBoard:
     r"""
-    colors
-    - ``rainbow`` : list[str]
-    - ``data`` : list[str]
+    颜色板，包含彩虹色和常用颜色列表
     """
     rainbow:list[str] = ["red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"] # ROYGBIV
     data:list[str] = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"]
 
 class RootChildren:
+    # 获取所有子控件的工具类
     def __init__(self, root:ttk.Frame):
         self.root = root
         self.root_childrens:list[ttk.Frame] = []
@@ -38,10 +37,7 @@ class RootChildren:
 
 class MultiFrameStack:
     r"""
-    The base class for ``ttk.Frame``
-    - 类型: ``ttk.Frame``
-    - 布局: ``pack(fill=tk.X)``
-    - 多组合框架, 用于复杂框架组合, 亦可用作顶级容器.
+    多组合框架基类，便于复杂布局
     """
     def __init__(self, frame):
         self.frame = ttk.Frame(frame)
@@ -50,24 +46,18 @@ class MultiFrameStack:
         self.layout()
     def initSet(self):
         r"""
-        初始化
-        - 继承类后重写此方法.
-        - 直接重写无需继承此方法.
+        初始化方法，子类可重写
         """
     def config(self):
         r"""
-        初始配置
-        - 继承类后重写此方法.
-        - 直接重写无需继承此方法.
+        配置方法，子类可重写
         """
     def layout(self):
         self.frame.pack(fill=tk.X)
 
 class BaseFrame:
     r"""
-    The base class for ``ttk.Labelframe``
-    - 类型: ``ttk.Labelframe``
-    - 基础文本边框, 继承后自由配置.
+    基础Labelframe类，带标题边框
     """
     def __init__(self, frame, title="Frame", **kwargs):
         self.frame = ttk.Labelframe(frame, text=title, padding=5)
@@ -77,25 +67,18 @@ class BaseFrame:
         self.layout()
     def initSet(self):
         r"""
-        初始化
-        - 继承类后重写此方法.
-        - 直接重写无需继承此方法.
+        初始化方法，子类可重写
         """
     def config(self):
         r"""
-        初始配置
-        - 继承类后重写此方法.
-        - 直接重写无需继承此方法.
+        配置方法，子类可重写
         """
     def layout(self):
         self.frame.pack(fill=tk.X)
 
 class FrameStack(BaseFrame):
     r"""
-    FrameStack(BaseFrame)
-    - 类型: ``ttk.Labelframe``
-    - 布局: ``pack(fill=tk.X, padx=10, pady=2)``
-    - 文本边框栈, 用于独立功能分区.
+    文本边框栈，适合分区
     """
     def __init__(self, frame, title="Frame", **kwargs):
         super().__init__(frame, title, **kwargs)
@@ -103,14 +86,16 @@ class FrameStack(BaseFrame):
         self.frame.pack(fill=tk.X, padx=10, pady=2)
 
 class Template:
-    r""" ? """
+    r""" 模板类，存储命令和模板数据 """
     def __init__(self, command, temps:dict):
         self.command = command
         self.temps = temps
 
 # region PathFrame
 class PathFrame(FrameStack):
+    # 路径选择区
     class Items:
+        # 单项：标签+输入框+按钮
         def __init__(self, frame, label, button="选择"):
             self.label = ttk.Label(frame, text=label)
             self.entry = ttk.Entry(frame)
@@ -123,6 +108,7 @@ class PathFrame(FrameStack):
             if path:
                 self.path.set(path)
         def levitating(self):
+            # 按钮悬浮效果（未实际用到）
             self.x = self.button.winfo_x()
             self.y = self.button.winfo_y()
             self.button.grid_forget()
@@ -130,10 +116,12 @@ class PathFrame(FrameStack):
     def __init__(self, frame, title="文件选择"):
         super().__init__(frame, title)
     def initSet(self):
+        # 三个路径项：读取、写入、名称
         self.read = self.Items(self.frame, "function文件路径")
         self.write = self.Items(self.frame, "结构文件保存路径")
         self.name = self.Items(self.frame, "保存文件名称", "默认")
     def config(self):
+        # 配置按钮事件
         filetypes=[
             ("Minecraft函数文件", "*.mcfunction"),
             ("文本文件", "*.txt")
@@ -151,6 +139,7 @@ class PathFrame(FrameStack):
 
 # region SizeTemplateFrame
 class SizeTemplateFrame(BaseFrame):
+    # 常用尺寸模板按钮区
     def __init__(self, frame, title="常用尺寸模板", **temps):
         super().__init__(frame, title, **temps)
     def initSet(self):
@@ -158,6 +147,7 @@ class SizeTemplateFrame(BaseFrame):
         self.tempCount = 0
         self.addTemp(self.temps)
     def addTemp(self, temps:dict):
+        # 添加模板按钮
         for text, size in temps.items():
             ttk.Button(self.frame, text=text, command=lambda size=size: self.command(size[0], size[1]), width=5).grid(row=self.tempCount//self.columns,column=self.tempCount%self.columns)
             self.tempCount += 1
@@ -166,7 +156,9 @@ class SizeTemplateFrame(BaseFrame):
 
 # region SizeFrame
 class SizeFrame(BaseFrame):
+    # 尺寸配置区
     class Items:
+        # 单项：标签+滑块+微调框
         def __init__(self, frame, label):
             self.label = ttk.Label(frame, text=label)
             self.scale = ttk.Scale(frame, from_=MIN, to=MAX, orient="horizontal", length=160, command=lambda e: self.option.set(int(max(MIN, (self.scale.get()+4)//8*8)if self.shift else self.scale.get())))
@@ -184,8 +176,10 @@ class SizeFrame(BaseFrame):
             self.spinbox.bind("<KeyPress>", self.on_validate)
             self.spinbox.bind("<KeyRelease>", self.refresh)
         def statu(self, get):
+            # 右键按下时启用8的倍数对齐
             self.shift = get
         def on_validate(self, event:tk.Event):
+            # 输入校验
             try :
                 self.optionLast = self.option.get()
             except tk.TclError :
@@ -194,6 +188,7 @@ class SizeFrame(BaseFrame):
             if event.char.isalpha():
                 return "break"
         def refresh(self, event:tk.Event):
+            # 输入刷新
             self.spinbox.config(state=tk.NORMAL)
             if not self.spinbox.get().isdigit():
                 self.option.set(self.optionLast)
@@ -214,6 +209,7 @@ class SizeFrame(BaseFrame):
             }
         )
     def sizeSet(self, x, z):
+        # 设置尺寸
         self.x.option.set(x)
         self.z.option.set(z)
     def layout(self):
@@ -228,6 +224,7 @@ class SizeFrame(BaseFrame):
 
 # region CheckFrame
 class CheckFrame(BaseFrame):
+    # 结构配置区（勾选项）
     class Items:
         getAll:list["CheckFrame.Items"] = []
         def __init__(self, frame, checkbutton:list=["text", None, None]):
@@ -250,6 +247,7 @@ class CheckFrame(BaseFrame):
     def __init__(self, frame, title="结构配置"):
         super().__init__(frame, title)
     def initSet(self):
+        # 添加各个勾选项
         self.selectAll = self.Items(self.frame, ["全选", "取消全选", "  > 取消后关闭所有设置"])
         self.default = self.Items(self.frame, ["完整结构文件", "精简结构文件", "  > 取消后转换为精简版"])
         self.head = self.Items(self.frame, ["首命令方块为循环类型", "首命令方块为脉冲类型", "  > 取消后切换为脉冲型"])
@@ -257,14 +255,17 @@ class CheckFrame(BaseFrame):
         self.buttons = len(self.Items.getAll) - 1
         self.turnOn = sum([item.option.get() for idx, item in enumerate(self.Items.getAll) if idx])
     def config(self):
+        # 配置勾选事件
         for idx, item in enumerate(self.Items.getAll):
             if idx: item.checkbutton.config(command=lambda item=item: self.check(item, item.option.get()))
         self.selectAll.checkbutton.config(command=lambda: self.select(self.selectAll.option.get()))
     def check(self, item:"CheckFrame.Items", optionSet):
+        # 单项勾选
         item.check(optionSet)
         self.turnOn = sum([item.option.get() for idx, item in enumerate(self.Items.getAll) if idx])
         self.selectAll.check(self.buttons==self.turnOn)
     def select(self, optionSet):
+        # 全选/全不选
         for item in self.Items.getAll:
             item.check(optionSet)
     def layout(self):
@@ -273,6 +274,7 @@ class CheckFrame(BaseFrame):
 
 # region BoxFrame
 class BoxFrame(BaseFrame):
+    # 玻璃盒封装区
     def __init__(self, frame, title="玻璃盒封装"):
         super().__init__(frame, title)
     def initSet(self):
@@ -288,6 +290,7 @@ class BoxFrame(BaseFrame):
 
 # region LogFrame
 class LogFrame(FrameStack):
+    # 日志与进度区
     def __init__(self, frame, title="运行"):
         super().__init__(frame, title)
     def initSet(self):
@@ -308,6 +311,7 @@ class LogFrame(FrameStack):
 
 # region ConfigFrame
 class ConfigFrame(MultiFrameStack):
+    # 配置区，包含尺寸、结构、玻璃盒
     def __init__(self, frame):
         super().__init__(frame)
     def initSet(self):
@@ -322,6 +326,7 @@ class ConfigFrame(MultiFrameStack):
 
 # region ChainFrame
 class ChainFrame(MultiFrameStack):
+    # 主功能区，包含路径、配置、日志
     def __init__(self, frame):
         super().__init__(frame)
     def initSet(self):
@@ -336,14 +341,17 @@ class ChainFrame(MultiFrameStack):
     def config(self):
         self.frame_save.button.config(command=self.build)
     def timeGet(self) -> str :
+        # 获取当前时间字符串
         return time.strftime('%H:%M:%S', time.localtime(time.time()))
     def log(self, msg:str):
+        # 日志输出到文本框
         self.frame_save.log.configure(state="normal")
         self.frame_save.log.insert(tk.END, f"[{self.timeGet()}] {msg}\n")
         self.frame_save.log.configure(state="disabled")
         self.frame_save.log.see(tk.END)
         self.logLine += 1
     def readme(self):
+        # 欢迎信息和订阅链接
         self.frame_save.log.configure(state="normal")
         self.frame_save.log.insert(tk.END, "欢迎使用指令函数结构转换器\nby NeilGreenFly\n\n如果可以, 您也可以订阅我们: Subscribe to NeilGreenFly !\n\n")
         self.frame_save.log.tag_add("subscribeLink", "4.16", "4.43")
@@ -355,7 +363,7 @@ class ChainFrame(MultiFrameStack):
     # region build
     def build(self) -> bool :
         r"""- subscribe to [NeilGreenFly](https://space.bilibili.com/1649414414?spm_id_from=333.1007.0.0) !"""
-        # self.log(f"> {__file__}")
+        # 结构文件生成主逻辑
         self.log("-build")
         self.log("正在准备构建...")
         namespace = "minecraft"
@@ -381,11 +389,13 @@ class ChainFrame(MultiFrameStack):
         color = self.frame_config.frame_box.colorSet.get()
         if not color in ColorBoard.data: color = ColorBoard.data[0]
         cmd += [None]*(sizeV - length)
+        # 生成命令方块排列及朝向
         cmd = [[(lambda X, Z, YZ: (lambda x, y: (((1 if idx//YZ==(0 if y else X-1)else(4 if y else 5))if idx%Z==(Z-1 if x==y else 0)else(2 if x!=y else 3))if cmd[c] else -1)if idx else 6)(idx//YZ%2, idx%YZ//Z%2))(sizeX, sizeZ, sizeY*sizeZ), cmd[c]]for idx, c in enumerate([sizeZ*(sizeX-x-1 if y%2 else x)+sizeS*y+(sizeZ-z-1 if (x+y)%2 else z)for x in range(sizeX)for y in range(sizeY)for z in range(sizeZ)])]
         boxEnable = self.frame_config.frame_box.colorSet.current()
         boxX, boxY, boxZ = sizeX+2, sizeY+2, sizeZ+2
         box = [boxX, boxY, boxZ]
         if boxEnable:
+            # 添加玻璃盒包裹
             cmd = [cmd[(x-1)*sizeY*sizeZ+(y-1)*sizeZ+(z-1)] if 0<x<boxX-1 and 0<y<boxY-1 and 0<z<boxZ-1 else [7 if 0<y<boxY-1 else(7 if 0<x<boxX-1 and y and 0<z<boxZ-1 else 8), None]
                 for x in range(boxX)
                 for y in range(boxY)
@@ -393,6 +403,7 @@ class ChainFrame(MultiFrameStack):
             ]
         self.log(f"结构尺寸 {sizeX}*{sizeY}*{sizeZ}, 总方块数量 {length}")
         if sizeY > WORLDHEIGHT :
+            # 超高提示与推荐尺寸
             self.log(f"结构高度已超出高度上限({WORLDHEIGHT}), 请重新调整结构尺寸")
             if not length in self.history :
                 self.history.append(length)
@@ -403,6 +414,7 @@ class ChainFrame(MultiFrameStack):
             self.frame_save.button.config(state=tk.NORMAL)
             return False
         self.log(f"正在生成结构文件... 预计 {length/1000} s")
+        # 生成nbt结构文件
         self.f = File(
             Compound(
                 format_version = Int(1),
@@ -500,11 +512,13 @@ class ChainFrame(MultiFrameStack):
         return True
 
     def test(self):
+        # 实时显示路径信息
         self.frame_save.label.config(text=f"{self.frame_path.read.path.get()}\n{self.frame_path.write.path.get()}\n{self.frame_path.name.path.get()}")
         self.frame.after(300, self.test)
 
 # region TreeFrame
 class TreeFrame(FrameStack):
+    # 结构树展示区
     def __init__(self, frame, title="结构", **kwargs):
         super().__init__(frame, title, **kwargs)
     def initSet(self):
@@ -515,6 +529,7 @@ class TreeFrame(FrameStack):
         self.tree.configure(yscrollcommand=self.scrollbar.set)
         self.tree.column("#0", width=400)
     def add(self, root:str, json:dict):
+        # 递归添加树节点
         root = root or self.treeRoot
         if isinstance(json, dict):
             for key, value in json.items():
@@ -534,6 +549,7 @@ class TreeFrame(FrameStack):
         elif json != None:
             self.tree.insert(root, tk.END, text=json, open=True)
     def reset(self):
+        # 清空树
         for i in self.tree.get_children(self.treeRoot):
             self.tree.delete(i)
     def layout(self):
@@ -543,6 +559,7 @@ class TreeFrame(FrameStack):
 
 # region MainFrame
 class MainFrame(MultiFrameStack):
+    # 主页面，包含主功能和结构树
     def __init__(self, frame):
         super().__init__(frame)
     def initSet(self):
@@ -551,11 +568,13 @@ class MainFrame(MultiFrameStack):
     def config(self):
         self.frame_chain.frame_save.button.config(command=self.load)
     def load(self):
+        # 生成并加载结构树
         if self.frame_chain.build():
             self.frame_tree.reset()
             self.frame_tree.add("", self.frame_chain.f)
 
 class DefaultStyleFrame(FrameStack):
+    # 默认主题选择区
     def __init__(self, frame, title="主题设置"):
         super().__init__(frame, title)
     def initSet(self):
@@ -563,6 +582,7 @@ class DefaultStyleFrame(FrameStack):
             ttk.Button(self.frame, text=style, command=lambda style=style: ttk.Style().theme_use(style)).pack()
 
 class CustomStyleFrame(FrameStack):
+    # 自定义主题区
     def __init__(self, frame, title="更多主题"):
         super().__init__(frame, title)
     def initSet(self):
@@ -570,6 +590,7 @@ class CustomStyleFrame(FrameStack):
         self.b.pack()
         ttk.Style().theme_create("my_theme", parent="vista", settings=vistaStyle.new_style)
     def styleSet(self):
+        # 应用自定义主题
         bg = "#202535"
         fg = "#bfffff"
         style = ttk.Style()
@@ -593,6 +614,7 @@ class CustomStyleFrame(FrameStack):
 
 # region StyleFrame
 class StyleFrame(MultiFrameStack):
+    # 主题设置页面
     def __init__(self, frame):
         super().__init__(frame)
     def initSet(self):
@@ -601,6 +623,7 @@ class StyleFrame(MultiFrameStack):
 
 # region debug
 class DebugFrame(MultiFrameStack):
+    # 调试页面
     def __init__(self, frame):
         super().__init__(frame)
     def initSet(self):
@@ -611,6 +634,7 @@ class DebugFrame(MultiFrameStack):
     def config(self):
         self.load.config(command=self.write)
     def write(self):
+        # 生成测试function文件
         try :
             c = int(self.input.get())
         except :
@@ -650,7 +674,7 @@ root: tk.Tk
 
 # region :: main
 class StructureBuilder:
-    r""" v 1.0 """
+    r""" v 1.0 主窗口与页面管理 """
     def __init__(self, root):
         self.root = root
         self.page0 = ttk.Notebook(self.root)
@@ -666,6 +690,7 @@ class StructureBuilder:
         self.note = ttk.Frame(self.page0)
         self.config()
     def config(self):
+        # 主窗口配置
         self.root.title("就知道喵喵喵不许再喵了呜喵")
         self.root.resizable(False, False)
         self.root.bind("<Escape>", lambda event: self.root.destroy())
@@ -673,6 +698,7 @@ class StructureBuilder:
         for t, frame in enumerate(self.page0.winfo_children()):
             self.page0.add(frame, text=text[t])
     def styleSet(self):
+        # 全局主题设置
         bg = "#202535"
         fg = "#bfffff"
         for i in RootChildren(self.root).root_childrens:
@@ -681,6 +707,7 @@ class StructureBuilder:
             except :
                 print(i)
     def layout(self):
+        # 页面布局与主循环
         self.page0.pack()
         ttk.Label(self.note, text="...暂未解决的部分...").pack(fill=tk.X)
         for i, n in enumerate(self.notes):
