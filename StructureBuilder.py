@@ -348,13 +348,13 @@ class ChainFrame(MultiFrameStack):
         self.frame_save.log.insert(tk.END, "欢迎使用指令函数结构转换器\nby NeilGreenFly\n\n如果可以, 您也可以订阅我们: Subscribe to NeilGreenFly !\n\n")
         self.frame_save.log.tag_add("subscribeLink", "4.16", "4.43")
         self.frame_save.log.tag_config("subscribeLink", foreground="blue", underline=True)
-        self.frame_save.log.tag_bind("subscribeLink", "<Button-1>", lambda e: webbrowser.open_new("https://space.bilibili.com/1649414414?spm_id_from=333.1007.0.0"))
+        self.frame_save.log.tag_bind("subscribeLink", "<Button-1>", lambda e: webbrowser.open_new("https://space.bilibili.com/1649414414"))
         self.frame_save.log.configure(state="disabled")
     def layout(self):
         self.frame.grid(row=0, column=0)
     # region build
     def build(self) -> bool :
-        r"""- subscribe to [NeilGreenFly](https://space.bilibili.com/1649414414?spm_id_from=333.1007.0.0) !"""
+        r"""- subscribe to [NeilGreenFly](https://space.bilibili.com/1649414414) !"""
         # self.log(f"> {__file__}")
         self.log("-build")
         self.log("正在准备构建...")
@@ -599,29 +599,6 @@ class StyleFrame(MultiFrameStack):
         self.frame_defaultStyle = DefaultStyleFrame(self.frame)
         self.frame_customStyle = CustomStyleFrame(self.frame)
 
-# region debug
-class DebugFrame(MultiFrameStack):
-    def __init__(self, frame):
-        super().__init__(frame)
-    def initSet(self):
-        self.frame_debug = FrameStack(self.frame, "debug")
-        self.path = ttk.Entry(self.frame_debug.frame)
-        self.input = ttk.Entry(self.frame_debug.frame)
-        self.load = ttk.Button(self.frame_debug.frame, text="生成")
-    def config(self):
-        self.load.config(command=self.write)
-    def write(self):
-        try :
-            c = int(self.input.get())
-        except :
-            c = 1
-        with open(r"D:/D-Desktop/Documents/Minecraft/MCstructure/a测试/build/say.mcfunction", "w") as f :
-            f.write("\n".join([f"tellraw @a {{\"rawtext\":[{{\"text\":\"{i}\"}}]}}" for i in range(c)]))
-    def layout(self):
-        super().layout()
-        self.input.pack(side="left")
-        self.load.pack(side="left")
-
 r"""
 root: tk.Tk
     page0: ttk.Notebook
@@ -656,7 +633,8 @@ class StructureBuilder:
         self.page0 = ttk.Notebook(self.root)
         self.frame_main = MainFrame(self.page0)
         self.frame_style = StyleFrame(self.page0)
-        self.frame_debug = DebugFrame(self.page0)
+        # 本地开发测试用,请忽略...
+        # self.frame_debug = DebugFrame(self.page0)
         self.notes = [
             "解决关于传参的问题 v",
             "按键检测 v",
