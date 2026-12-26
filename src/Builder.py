@@ -1,11 +1,10 @@
 import math
 import pathlib
-from tkinter import StringVar, IntVar, BooleanVar
+from tkinter import IntVar, BooleanVar
 from tkinter.ttk import Combobox, Treeview
 from typing import Callable
 
 from nbtlib import *
-from nbtlib import File, Compound
 
 import LazyTool
 from Vars import *
