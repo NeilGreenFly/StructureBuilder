@@ -40,8 +40,8 @@ def new_block_palette(name: str, **states) -> Compound:
     )
 
 
-def block_entity_data_json(complete: bool, frag: dict[str, Base]):
-    return {
+def block_entity_data_json(complete: bool, frag: dict[str, Base]) -> Compound:
+    return Compound({
         **frag,
         "id": String("CommandBlock"),
         "TrackOutput": Byte(0),
@@ -63,7 +63,7 @@ def block_entity_data_json(complete: bool, frag: dict[str, Base]):
             "y": Int(0),
             "z": Int(0)
         } if complete else {})
-    }
+    })
 
 
 def build() -> File | None:
@@ -120,12 +120,12 @@ def build() -> File | None:
     log_info(f"正在生成结构文件... 预计 {length / 1000} s")
     complete = config_1.get()
     head = config_2.get()
-    f = File(
+    file = File(
         Compound(
             format_version=Int(1),
-            size=List([Int(value) for value in (box if box_enable else size)]),
+            size=List[Int]([Int(value) for value in (box if box_enable else size)]),
             structure=Compound(
-                block_indices=List[List]([
+                block_indices=List[List[Int]]([
                     List([Int(i[0]) for i in cmd]),
                     List([Int(-1)] * len(cmd))
                 ]),
@@ -147,13 +147,11 @@ def build() -> File | None:
                         ]),
                         block_position_data=Compound({
                             str(i): Compound(
-                                block_entity_data=Compound(
-                                    block_entity_data_json(complete, {
-                                        # "CustomName": String(f"idx: {i}\n{cmd[i]}"), # debug
-                                        "Command": String(f"{c[1]}"),
-                                        "auto": Byte(1 if (i - (box_y + 1) * box_z - 1 if box_enable else i) else 0),
-                                    })
-                                )
+                                block_entity_data=block_entity_data_json(complete, {
+                                    # "CustomName": String(f"idx: {i}\n{cmd[i]}"), # debug
+                                    "Command": String(str(c[1])),
+                                    "auto": Byte(1 if (i - (box_y + 1) * box_z - 1 if box_enable else i) else 0),
+                                })
                             ) for i, c in enumerate(cmd) if c[1]
                         })
                     )
@@ -164,10 +162,10 @@ def build() -> File | None:
         gzipped=False,
         byteorder="little"
     )
-    f.save(save_path)
+    file.save(save_path)
     log_info("生成结束: " + LazyTool.bytes_size_fmt(pathlib.Path(save_path).stat().st_size))
     unlock_run()
-    return f
+    return file
 
 
 def tree_view_reset() -> None:
