@@ -1,2 +1,2 @@
 @echo off
-pyinstaller --onefile --windowed --specpath spec src/StructureBuilder.py
+pyinstaller -i icon.ico -wF src/StructureBuilder.py

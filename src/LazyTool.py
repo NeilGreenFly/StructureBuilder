@@ -1,3 +1,4 @@
+import datetime
 import math
 import time
 
@@ -21,6 +22,10 @@ def bytes_size_fmt(size: int) -> str:
 
 def time_fmt() -> str:
     return time.strftime('%H:%M:%S', time.localtime(time.time()))
+
+
+def date_time_fmt() -> str:
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
 def time_now() -> str:

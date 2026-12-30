@@ -1,14 +1,25 @@
 import Builder
 import UI
-
+import Unpacker
 
 def command():
-    if file := Builder.build():
-        Builder.tree_view_reset()
-        Builder.tree_view_add(None, file)
+    try:
+        index: int = UI.main_book.index("current")
+        if index == 0:
+            if file := Builder.build():
+                Builder.tree_view_reset()
+                Builder.tree_view_add(None, file)
+        elif index == 1:
+            if file := Unpacker.unpack():
+                Builder.tree_view_reset()
+                Builder.tree_view_add(None, file)
+    except Exception as e:
+        UI.log_info(f"{type(e).__name__}: {e}")
+        UI.unlock_run()
 
 
 def main():
+
     Builder.log_info = UI.log_info
     Builder.can_build = UI.can_build
     Builder.get_text = UI.get_text
@@ -22,8 +33,21 @@ def main():
     Builder.lock_run = UI.lock_run
     Builder.unlock_run = UI.unlock_run
     Builder.tree_view = UI.tree_view
+
+    Unpacker.log_info = UI.log_info
+    Unpacker.can_build = UI.can_build_1
+    Unpacker.get_structure_path = UI.get_structure_path
+    Unpacker.get_save_path = UI.get_save_path_1
+    (Unpacker.config_1,
+     Unpacker.config_2,
+     Unpacker.config_3) = UI.config_1_list
+    Unpacker.lock_run = UI.lock_run
+    Unpacker.unlock_run = UI.unlock_run
+
     UI.run_button.config(command=command)
+
     Builder.init()
+
     UI.mainloop()
 
 

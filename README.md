@@ -1,4 +1,4 @@
-# StructureBuilder
+# <img src="assets/icon.png" width="32"> StructureBuilder
 
 一个基于 Python 的图形化function文件转structure文件构建工具
 
@@ -36,3 +36,10 @@ build.bat
 ```
 
 执行后在 `dist/StructureBuilder.exe` 生成单文件可执行程序
+
+> [!WARNING]
+> **注意**
+>
+> 如果您的 function 文件存在嵌套函数调用，那么这个工具可能帮不了你，我们已经确定嵌套函数调用在通常情况下是不能直接展开的，除非额外为此实现模拟函数调用。
+> 
+> 目前反向读取指令仅支持读取版本1的结构文件，暂不支持读取版本2的结构文件.
