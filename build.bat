@@ -1,2 +1,2 @@
 @echo off
-pyinstaller -i icon.ico -wF src/StructureBuilder.py
+pyinstaller -i assets/icon.ico -wF src/StructureBuilder.py
